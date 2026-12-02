@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+  <meta name="theme-color" content="#06100C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>度支 · 量入为出</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-a"></div>
+  <div class="bg-glow glow-b"></div>
+
+  <!-- ================= 登录 / 注册 ================= -->
+  <section class="auth" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="seal">度</div>
+        <h1>度支</h1>
+        <p class="auth-sub">量入为出 · 细处见生活</p>
+      </div>
+
+      <div class="auth-tabs" id="authTabs">
+        <button class="auth-tab active" data-auth="login">登录</button>
+        <button class="auth-tab" data-auth="register">注册</button>
+        <span class="auth-indicator" id="authIndicator"></span>
+      </div>
+
+      <form id="authForm" autocomplete="off">
+        <div class="field">
+          <label>用户名</label>
+          <input id="authUser" type="text" placeholder="输入用户名" autocomplete="username" maxlength="20">
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input id="authPass" type="password" placeholder="输入密码（至少 4 位）" autocomplete="current-password">
+        </div>
+        <p class="auth-error" id="authError"></p>
+        <button class="btn-primary btn-block" id="authSubmit" type="submit"><span>登 录</span></button>
+      </form>
+      <p class="auth-foot">数据仅保存在本设备，按账号相互隔离</p>
+    </div>
+  </section>
+
+  <!-- ================= 主应用 ================= -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal seal-sm">度</div>
+        <div class="brand-text">
+          <span class="brand-name">度支</span>
+          <span class="brand-sub">Tally of days</span>
+        </div>
+      </div>
+      <button class="user-chip" id="userChip">
+        <span class="user-avatar" id="userAvatar">U</span>
+        <span class="user-name" id="userName">用户</span>
+      </button>
+      <div class="month-row">
+        <div class="month-picker">
+          <button id="prevMonth" aria-label="上个月">‹</button>
+          <span id="monthLabel">--</span>
+          <button id="nextMonth" aria-label="下个月">›</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 记账 -->
+      <section class="view active" id="view-add">
+        <div class="summary-strip" id="addSummary"></div>
+        <div class="card add-card">
+          <div class="card-head">
+            <div>
+              <h2>记一笔</h2>
+              <p>今天的花销，值得被记录</p>
+            </div>
+          </div>
+          <div class="segmented" id="typeSwitch">
+            <button class="seg active" data-type="expense">支出</button>
+            <button class="seg" data-type="income">收入</button>
+          </div>
+          <div class="amount-field">
+            <span class="amount-cur">¥</span>
+            <input id="amountInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>日期</label>
+              <input id="dateInput" type="date">
+            </div>
+            <div class="field">
+              <label>备注</label>
+              <input id="noteInput" type="text" placeholder="午餐 / 淘宝买鞋…" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label>分类</label>
+            <div class="cat-grid" id="catGrid"></div>
+          </div>
+          <button class="btn-primary btn-block" id="submitBtn"><span>保 存</span></button>
+        </div>
+      </section>
+
+      <!-- 明细 -->
+      <section class="view" id="view-ledger">
+        <div class="ledger-summary card" id="ledgerSummary"></div>
+        <div class="ledger-list" id="ledgerList"></div>
+      </section>
+
+      <!-- 统计 -->
+      <section class="view" id="view-stats">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-head"><h3>支出分类占比</h3><span class="muted">按金额</span></div>
+            <div class="donut-wrap" id="donutChart"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>每日支出趋势</h3><span class="muted">按日期</span></div>
+            <div class="trend-wrap" id="trendChart"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>分类支出排行</h3><span class="muted">Top</span></div>
+            <div class="rank-wrap" id="rankChart"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>收支构成</h3><span class="muted">收入 / 支出</span></div>
+            <div class="donut-wrap" id="incomeChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 导入 -->
+      <section class="view" id="view-import">
+        <div class="card import-card">
+          <div class="card-head">
+            <div>
+              <h2>智能导入</h2>
+              <p>文本、图片或文件，自动解析成账目</p>
+            </div>
+          </div>
+
+          <div class="import-tabs" id="importTabs">
+            <button class="imp-tab active" data-mode="text">文本</button>
+            <button class="imp-tab" data-mode="image">图片</button>
+            <button class="imp-tab" data-mode="file">文件</button>
+          </div>
+
+          <div class="import-panel active" id="panel-text">
+            <textarea id="importText" spellcheck="false" placeholder="每行一条记录，支持多种写法，例如：&#10;11-28 食堂 午餐 25&#10;2026-11-27 购物 淘宝买鞋 189.5元&#10;收入 生活费 2000 11-01&#10;打车 23"></textarea>
+            <div class="import-actions">
+              <button class="btn-ghost" id="sampleBtn">填入示例</button>
+              <button class="btn-primary" id="parseTextBtn"><span>解析文本</span></button>
+            </div>
+          </div>
+
+          <div class="import-panel" id="panel-image">
+            <div class="dropzone" id="imageDrop">
+              <input type="file" id="imageInput" accept="image/*" hidden>
+              <div class="dz-icon">◫</div>
+              <div class="dz-text">点击或拖拽上传账单截图</div>
+              <div class="dz-sub">浏览器 OCR 识别 · 首次需联网加载引擎</div>
+              <img id="imagePreview" alt="">
+            </div>
+            <div class="ocr-progress" id="ocrProgress" hidden>
+              <div class="bar"><i></i></div>
+              <span id="ocrStatus">准备中…</span>
+            </div>
+            <div class="import-actions">
+              <button class="btn-primary" id="ocrBtn"><span>识别图片文字</span></button>
+            </div>
+          </div>
+
+          <div class="import-panel" id="panel-file">
+            <div class="dropzone" id="fileDrop">
+              <input type="file" id="fileInput" accept=".txt,.csv,.md,text/plain" hidden>
+              <div class="dz-icon">▤</div>
+              <div class="dz-text">点击或拖拽上传 .txt / .csv / .md</div>
+              <div class="dz-sub">文件内容读取后自动解析</div>
+            </div>
+          </div>
+
+          <div class="preview-section" id="previewSection" hidden>
+            <div class="preview-head">
+              <h3>解析预览 <span class="muted" id="previewCount"></span></h3>
+              <div class="preview-head-actions">
+                <button class="btn-ghost" id="clearPreviewBtn">清空</button>
+                <button class="btn-primary" id="commitBtn"><span>确认导入</span></button>
+              </div>
+            </div>
+            <div class="preview-table" id="previewTable"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部胶囊导航 -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="bn-item active" data-view="add"><span class="bn-ico">＋</span><span class="bn-txt">记账</span></button>
+      <button class="bn-item" data-view="ledger"><span class="bn-ico">≡</span><span class="bn-txt">明细</span></button>
+      <button class="bn-item" data-view="stats"><span class="bn-ico">◔</span><span class="bn-txt">统计</span></button>
+      <button class="bn-item" data-view="import"><span class="bn-ico">⇪</span><span class="bn-txt">导入</span></button>
+    </nav>
+
+    <!-- 用户菜单 -->
+    <div class="user-menu" id="userMenu" hidden>
+      <div class="um-head">
+        <span class="um-avatar" id="umAvatar">U</span>
+        <div>
+          <div class="um-name" id="umName">用户</div>
+          <div class="um-sub">本机账号</div>
+        </div>
+      </div>
+      <button class="um-item" id="logoutBtn">退出登录</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/store.js"></script>
+  <script src="assets/charts.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

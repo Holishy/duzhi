@@ -1,0 +1,26 @@
+# 构建产物
+build/
+dist/
+android/app/src/main/assets/web/
+*.apk
+*.aab
+duzhi-package.zip
+
+# 签名材料 —— 绝对不要提交
+*.keystore
+*.jks
+*.p12
+keystore/
+签名说明.txt
+
+# 本地环境
+local.properties
+.toolchain/
+*.log
+
+# 编辑器 / 工具
+.vscode/
+.idea/
+.codeartsdoer/
+.DS_Store
+Thumbs.db
